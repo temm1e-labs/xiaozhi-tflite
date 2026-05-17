@@ -1,0 +1,22 @@
+# ESP-IDF build artifacts
+build/
+sdkconfig
+sdkconfig.old
+*.o
+*.elf
+*.bin
+managed_components/
+dependencies.lock
+
+# Embedded model — large binaries belong in releases / LFS, not the source tree.
+# Per-developer model swap should happen via Kconfig (TFLITE_WW_MODEL_NAME)
+# pointing at a local file in components/tflite_wake_word/models/. The actual
+# .tflite is not checked in by default to keep the repo small.
+components/tflite_wake_word/models/*.tflite
+!components/tflite_wake_word/models/.gitkeep
+
+# Editor / OS noise
+.DS_Store
+.vscode/
+.idea/
+*.swp

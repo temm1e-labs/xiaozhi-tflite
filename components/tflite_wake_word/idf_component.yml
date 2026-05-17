@@ -1,0 +1,12 @@
+# IDF component manager manifest for tflite_wake_word.
+#
+# espressif/esp-tflite-micro is the official ESP-IDF port of TFLite Micro
+# maintained by Espressif. It ships the same AllOpsResolver / ops set that
+# ESPHome's micro_wake_word component uses, so any model produced by the
+# microWakeWord training pipeline that runs in ESPHome should run here too.
+#
+# Pinned to a known-good major: 1.x covers TFLM 2.16+ which is what
+# microWakeWord exports against (May 2025+ training pipeline).
+
+dependencies:
+  espressif/esp-tflite-micro: "^1.3.0"

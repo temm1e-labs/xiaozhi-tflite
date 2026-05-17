@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+// AUTO-GENERATED — do not edit. Source: cmake/embedded_model_symbol.h.in
+//
+// ESP-IDF's EMBED_FILES generates linker symbols of the form
+// `_binary_<mangled_filename>_start` / `_end`, where the mangling rule
+// replaces non-alphanumeric characters with underscores. For a model at
+// `models/greet_wakeword_v0.tflite`, the resulting symbols are
+// `_binary_greet_wakeword_v0_tflite_start` and `_end`.
+//
+// We can't hardcode these in the C++ source (the model name is a Kconfig
+// option), so this header is configure_file()'d at build time with the
+// active CONFIG_TFLITE_WW_MODEL_NAME substituted into @MODEL_NAME@.
+
+#ifndef TFLITE_WW_EMBEDDED_MODEL_SYMBOL_H
+#define TFLITE_WW_EMBEDDED_MODEL_SYMBOL_H
+
+#define TFLITE_WW_MODEL_SYMBOL_START_NAME "_binary_@MODEL_NAME@_tflite_start"
+#define TFLITE_WW_MODEL_SYMBOL_END_NAME   "_binary_@MODEL_NAME@_tflite_end"
+
+// Aliases used by tflite_wake_word.cc. The asm("...") binding to the
+// generated symbol names happens at the extern declaration site.
+#define TFLITE_WW_MODEL_SYMBOL_START tflite_ww_model_start__
+#define TFLITE_WW_MODEL_SYMBOL_END   tflite_ww_model_end__
+
+#endif  // TFLITE_WW_EMBEDDED_MODEL_SYMBOL_H

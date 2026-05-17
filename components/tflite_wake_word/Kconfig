@@ -1,0 +1,60 @@
+# Component-level Kconfig for tflite_wake_word.
+#
+# These options expose the configurable knobs for the TFLite-Micro
+# wake-word backend without requiring patches to XiaoZhi's
+# main/Kconfig.projbuild. The upstream-patch only adds a single
+# `config USE_TFLITE_WAKE_WORD` entry to the WAKE_WORD_TYPE choice
+# block; everything else lives here.
+
+menu "TFLite-Micro wake-word backend"
+    depends on USE_TFLITE_WAKE_WORD
+
+    config TFLITE_WW_MODEL_NAME
+        string "Embedded model symbol name"
+        default "greet_wakeword_v0"
+        help
+            Base name for the embedded .tflite file. The .tflite must be
+            placed at components/tflite_wake_word/models/<name>.tflite and
+            registered via EMBED_FILES in the component CMakeLists.txt.
+            The corresponding label string returned by GetLastDetectedWakeWord()
+            is set by TFLITE_WW_WAKE_WORD_LABEL.
+
+    config TFLITE_WW_WAKE_WORD_LABEL
+        string "Display label for detection callback"
+        default "hey"
+        help
+            String passed to the wake-word callback when the model fires.
+            For multi-phrase models (e.g. greet trains on "hey"/"hi"/"hello")
+            we still fire one label — the model doesn't tell us which phrase
+            matched, only that the wake activation happened.
+
+    config TFLITE_WW_PROBABILITY_CUTOFF
+        int "Probability cutoff (0-100, applied to int8 model output)"
+        range 1 100
+        default 85
+        help
+            Sliding-window probability threshold for the wake decision. The
+            model outputs an int8 logit; we sigmoid + accumulate over the
+            sliding window, and fire when the average exceeds this cutoff
+            (as a percent, 0-100). Defaults to 85 — same default as ESPHome.
+            For high-FP-risk models (bare greetings) consider bumping to 95.
+
+    config TFLITE_WW_SLIDING_WINDOW_SIZE
+        int "Sliding window size (number of slices)"
+        range 1 30
+        default 5
+        help
+            Number of 30ms feature slices the model probability is averaged
+            over before deciding to fire. Larger window = lower FAR but
+            slower wake response. ESPHome default is 5.
+
+    config TFLITE_WW_TENSOR_ARENA_KB
+        int "Tensor arena size (KB)"
+        range 16 256
+        default 32
+        help
+            Size of the TFLite-Micro tensor arena allocated for the model.
+            Most microWakeWord MixedNet models fit in 16-32 KB. Bump only
+            if InvokeError on a larger custom architecture.
+
+endmenu

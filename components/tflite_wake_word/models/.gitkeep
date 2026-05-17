@@ -1,0 +1,6 @@
+# Place your .tflite here, e.g. greet_wakeword_v0.tflite or tofu-wakeword-v1.tflite.
+# The basename (without the .tflite extension) must match CONFIG_TFLITE_WW_MODEL_NAME.
+#
+# By default the directory contents are gitignored (see ../../.gitignore) so
+# the model itself doesn't pollute git history. Distribute via HuggingFace
+# Hub releases instead.
