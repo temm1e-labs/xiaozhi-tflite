@@ -8,12 +8,12 @@ sdkconfig.old
 managed_components/
 dependencies.lock
 
-# Embedded model — large binaries belong in releases / LFS, not the source tree.
-# Per-developer model swap should happen via Kconfig (TFLITE_WW_MODEL_NAME)
-# pointing at a local file in components/tflite_wake_word/models/. The actual
-# .tflite is not checked in by default to keep the repo small.
+# Embedded models. The default greet_wakeword_v0.tflite IS committed so
+# the repo is one-shot usable (clone + apply + build, no fetch needed).
+# Custom .tflite models you drop in are gitignored to keep the repo small.
 components/tflite_wake_word/models/*.tflite
 !components/tflite_wake_word/models/.gitkeep
+!components/tflite_wake_word/models/greet_wakeword_v0.tflite
 
 # Editor / OS noise
 .DS_Store

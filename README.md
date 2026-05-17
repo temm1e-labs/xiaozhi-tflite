@@ -53,32 +53,61 @@ xiaozhi-tflite/
 
 ## Quickstart
 
+The repo ships with a default model — **`greet_wakeword_v0.tflite`** (60 kB,
+fires on "hey", "hi", "hello") — so you can clone-apply-build with zero extra
+fetches. To use a different microWakeWord-trained model see
+[Swap in a custom model](#swap-in-a-custom-model) below.
+
 ```bash
 # 1. Clone XiaoZhi and this repo as siblings
 git clone https://github.com/78/xiaozhi-esp32.git
 git clone https://github.com/temm1e-labs/xiaozhi-tflite.git
 
-# 2. Drop your .tflite into the component
-cp /path/to/your-wakeword-v0.tflite \
-   xiaozhi-tflite/components/tflite_wake_word/models/your_wakeword_v0.tflite
-
-# 3. Apply patch + symlink component into XiaoZhi
+# 2. Apply patch + symlink component into XiaoZhi
 cd xiaozhi-esp32
 ../xiaozhi-tflite/scripts/apply.sh .
 
-# 4. Configure and build
+# 3. Configure and build (defaults to the bundled greet model)
 idf.py set-target esp32s3
 idf.py menuconfig
 #   → Component config → Wake Word Implementation Type
 #       → TFLite-Micro wake word (microWakeWord .tflite)
-#   → TFLite-Micro wake-word backend
-#       → Embedded model symbol name: "your_wakeword_v0"
-#       → Display label: "hey"
-#       → Probability cutoff: 85
 idf.py build flash monitor
 ```
 
-Boot log will show `MwwCore stub initialized: model=<N> bytes ...` confirming the model loaded. Wake detection itself is gated on the porting work in `mww_core.cc`.
+Boot log should show:
+
+```
+I (xxxx) MwwCore: ready: model=60000 B, stride=3, cutoff=85%, window=5, arena=32 KB
+```
+
+Then say "hey" / "hi" / "hello" — XiaoZhi's LLM conversation engages.
+
+### Swap in a custom model
+
+```bash
+# Option A — auto-download from HF Hub
+scripts/fetch_model.sh nagisanzeninz/tofu-wakeword-v0
+
+# Option B — manual drop
+cp /path/to/your-wakeword-v0.tflite \
+   components/tflite_wake_word/models/your_wakeword_v0.tflite
+
+idf.py menuconfig
+#   → TFLite-Micro wake-word backend
+#       → Embedded model symbol name: your_wakeword_v0
+#       → Display label: hey
+#       → Probability cutoff: 85
+idf.py build flash
+```
+
+### Verify the build path locally (no hardware needed)
+
+```bash
+# Docker compile-only smoke test — pulls espressif/idf:release-v5.3 (~1.5 GB
+# one-time) and builds the patched firmware. Useful in CI / pre-flight.
+scripts/docker_build.sh esp32s3
+```
 
 ## Hardware support
 
