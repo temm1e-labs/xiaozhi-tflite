@@ -12,18 +12,21 @@ See [`RELEASE_PROTOCOL.md`](https://github.com/temm1e-labs/customWakeWord/blob/m
 
 ## Status
 
-**v0 — scaffolding + adapter, inference stubbed.** The XiaoZhi integration (Kconfig + patch + component registration + embedded-model loading) is complete and builds. The actual TFLite invocation in `src/mww_core.cc` is a documented stub that always returns "no detection" — needed because the streaming-inference loop from ESPHome's `micro_wake_word.cpp` is a non-trivial 800 LOC port that warrants its own iteration. See [`docs/PORTING_NOTES.md`](docs/PORTING_NOTES.md).
+**v0 — feature-complete in software, awaiting on-device verification.** The full TFLite-Micro streaming inference path is implemented in `src/mww_core.cc` — audio frontend (spectrogram preprocessor with PCAN gain control + noise reduction), 20-op `MicroMutableOpResolver`, PSRAM-backed tensor + variable arenas, sliding-window probability buffer with cooldown, and tensor-shape validation that matches the microWakeWord training contract. Heavily derived from ESPHome's `micro_wake_word` component (Apache-2.0, preserved verbatim in `src/_reference/`).
 
 **What works today:**
-- Component compiles + links into XiaoZhi firmware
+- Adapter implements all 9 methods of XiaoZhi's `WakeWord` interface (stereo→mono, lock-protected start/stop, callback wiring)
+- `MwwCore` does real TFLite-Micro inference: FrontendProcessSamples → quantize → tensor input → Invoke → sliding-window detect with cooldown
+- Embedded `.tflite` bundled via `EMBED_FILES`, resolved at link time
 - Kconfig wires `USE_TFLITE_WAKE_WORD` into XiaoZhi's `WAKE_WORD_TYPE` choice
 - `audio_service.cc` patch picks the TFLite backend at runtime
-- Embedded `.tflite` is bundled via `EMBED_FILES` and resolved at boot
-- Adapter implements all 9 methods of XiaoZhi's `WakeWord` interface (stereo→mono, lock-free start/stop, callback wiring)
+- All allocations go to PSRAM via `heap_caps_aligned_alloc` (Kconfig gates on SPIRAM)
 
-**What does not work yet (tracked in PORTING_NOTES.md):**
-- The TFLite interpreter inside `MwwCore::FeedPCM()` is a stub. No wake events will fire.
-- Once the ESPHome port lands, the same hardware path + the same `.tflite` you ship to ESPHome will run on XiaoZhi.
+**What needs hardware verification (next step):**
+- Flash on ESP32-S3-BOX-3 + confirm boot log shows `MwwCore ready: model=N B, stride=M, ...`
+- Speak the wake phrase in front of the mic, observe the XiaoZhi LLM conversation engages
+- Hard-negative phrases (e.g. for the greet model: "hey there", "say hello") should NOT fire
+- See [`docs/PORTING_NOTES.md`](docs/PORTING_NOTES.md) for the full testing checklist
 
 ## Layout
 

@@ -1,6 +1,8 @@
-# Porting notes — completing the TFLite inference path
+# Porting notes — provenance + on-device verification
 
-This file documents the engineering work needed to lift `MwwCore::FeedPCM()` from a stub to a functioning streaming wake-word detector. Once these steps are done, the v0 scaffolding becomes a real wake-word backend.
+> **Status update (2026-05-17):** the port described below is now **complete in source** (commit landed alongside this note). `MwwCore::FeedPCM()` runs real TFLite inference via the espressif/esp-tflite-micro frontend + 20-op MicroMutableOpResolver. What remains is **on-device verification** — flash, real microphone, FP/FN sanity check. Sections 1–5 below document where each piece of the port came from, for future maintainers; the "estimated effort" + testing checklist at the bottom describe the verification work that's still needed.
+
+## Provenance — what came from where
 
 The upstream reference is preserved verbatim under [`components/tflite_wake_word/src/_reference/`](../components/tflite_wake_word/src/_reference/), copied from [esphome/esphome:esphome/components/micro_wake_word/](https://github.com/esphome/esphome/tree/dev/esphome/components/micro_wake_word) at clone time. Read those files alongside this doc — the variable names and structure here match the reference exactly.
 

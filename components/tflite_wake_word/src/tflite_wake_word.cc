@@ -98,13 +98,13 @@ void TfliteWakeWord::Feed(const std::vector<int16_t>& data) {
         input_buffer_.insert(input_buffer_.end(), data.begin(), data.end());
     }
 
-    const size_t slice = core_->SamplesPerSlice();
-    while (input_buffer_.size() >= slice) {
-        const bool fired = core_->FeedPCM(input_buffer_.data(), slice);
+    const size_t step = core_->SamplesPerStep();
+    while (input_buffer_.size() >= step) {
+        const bool fired = core_->FeedPCM(input_buffer_.data(), step);
         // Erase the consumed prefix even if we fired — keeps the buffer
         // bounded and matches EspWakeWord's drain pattern.
         input_buffer_.erase(input_buffer_.begin(),
-                            input_buffer_.begin() + slice);
+                            input_buffer_.begin() + step);
         if (fired) {
             running_ = false;
             input_buffer_.clear();
@@ -117,7 +117,7 @@ void TfliteWakeWord::Feed(const std::vector<int16_t>& data) {
 }
 
 size_t TfliteWakeWord::GetFeedSize() {
-    return core_ ? core_->SamplesPerSlice() : 0;
+    return core_ ? core_->SamplesPerStep() : 0;
 }
 
 // Cloud-handoff Opus encoding: no-op for v0, matching EspWakeWord.
